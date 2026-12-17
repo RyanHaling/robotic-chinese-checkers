@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Robotic Chinese Checkers</title>
+<meta name="claude:search" content="Final project report website for a UR7e robot arm that plays Chinese checkers against a person on a custom laser-cut board. Long single page with sections for introduction, design, implementation, results, conclusion, team and materials, with videos, diagrams and result tables. A robotics course project write-up in a navy and marble-colour style.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1424);--soft:light-dark(#f1f4f9,#161e33);--ink:light-dark(#1a2238,#e6ebf5);--mute:light-dark(#4a5568,#a9b3c7);--line:light-dark(#dde3ec,#28324c);--navy:#14203f;--blue:light-dark(#2f6fed,#6f9bff);--orange:#f2a541;--red:#e4572e;--green:#1f9d74;--yellow:#f2c230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,Inter,sans-serif;line-height:1.08;margin:0 0 .5em}
+h2{font-size:clamp(30px,4.2vw,46px)}h3{font-size:21px;margin-top:1.6em}
+p{margin:0 0 1em;max-width:68ch}a{color:var(--blue)}
+img,video{max-width:100%;display:block}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.lede{font-size:19px;color:var(--mute);max-width:62ch}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.grid{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-family:Montserrat,sans-serif;font-size:13px;color:var(--mute)}
+code{font-size:.92em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
+.sec{background:var(--tint)}
+.sec>.in>h2{color:var(--sec)}
+:root[data-theme=dark] #materials>.in>h2,#materials>.in>h2{color:var(--ink)}
+.blks{display:grid;gap:18px;margin-top:22px}
+.blk{background:var(--bg);border-radius:16px;padding:clamp(20px,3vw,36px);box-shadow:0 1px 2px rgba(20,32,63,.06),0 6px 20px rgba(20,32,63,.05)}
+.blk>h3,.blk>.row>div>h3:first-child{margin-top:0;display:flex;align-items:center;gap:10px}
+.blk>h3::before,.blk>.row>div>h3:first-child::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sec);flex:none}
+.blk h3{margin-top:1.2em}
+.row{display:grid;gap:clamp(20px,3.5vw,44px);grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;margin-top:6px}
+.row>figure img,.row>figure video{width:100%;max-height:420px;object-fit:contain;margin-inline:auto}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr)}}
+.pair{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+.pair img,.pair video{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--soft);border-radius:10px}
+.blk figure img{background:#fff;border-radius:10px}
+.pair.tall{max-width:560px}.pair.tall video{aspect-ratio:9/16;object-fit:cover}
+@media(max-width:560px){.pair{grid-template-columns:minmax(0,1fr)}.pair.tall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav.toc a{border-bottom:3px solid transparent;border-radius:0}
+nav.toc a:nth-child(1){border-color:var(--blue)}nav.toc a:nth-child(2){border-color:#d9822b}nav.toc a:nth-child(3){border-color:var(--green)}nav.toc a:nth-child(4){border-color:var(--navy)}nav.toc a:nth-child(5){border-color:#6b4fd8}nav.toc a:nth-child(6){border-color:var(--red)}nav.toc a:nth-child(7){border-color:var(--blue)}nav.toc a:nth-child(8){border-color:var(--mute)}
+.sep{display:flex;flex-wrap:wrap;column-gap:0;row-gap:4px}.sep span{padding:0 14px;border-left:1.5px solid currentColor}.sep span:first-child{padding-left:0;border-left:0}.kick.sep span,.names.sep span{border-color:#41528a}
+.blk p,.blk .note{max-width:none}.sec .lede{max-width:80ch}
+.blk table{border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.blk thead th{background:var(--sec);color:#fff;font-size:13.5px;padding:12px 14px}
+.blk tbody td{padding:12px 14px}.blk tbody tr:nth-child(even) td{background:var(--tint)}
+.blk tbody td:first-child{font-weight:600}.blk tbody tr:last-child td{border-bottom:0}
+.res table{border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px #2b3a66}
+.res thead th{background:#24345e;color:#fff;padding:12px 14px}.res tbody tr:nth-child(even) td{background:#18264d}.res tbody td:first-child{font-weight:600;color:#fff}
+@media(max-width:600px){.blk table,.res table{box-shadow:none;border-radius:0}.blk thead,.res thead{display:none}}
+.hw{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+.hw figure img{width:100%;height:clamp(300px,44vw,560px);object-fit:contain;background:#fff;border-radius:12px;padding:12px;box-shadow:0 0 0 1px var(--line)}
+.hw figure.wide{grid-column:1/-1}.hw figure.wide img{height:auto;max-height:340px}
+@media(max-width:600px){.hw{grid-template-columns:minmax(0,1fr)}.hw figure img{height:auto}}
+.eq.eqbig{font-size:clamp(17px,1.9vw,23px);padding:18px 22px;text-align:center;white-space:nowrap}
+.tf{margin:0 0 1em;padding-left:1.2em}.tf li{margin-bottom:.5em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--navy);color:#fff}
+.hero .in{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:center}
+.hero h1{font-size:clamp(38px,5.4vw,60px);margin-bottom:.35em}
+.hero p{color:#c9d4ec}.kick{font:600 14px Inter,sans-serif;color:var(--orange);margin-bottom:14px}
+.hero video{width:100%;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.4);aspect-ratio:16/9;object-fit:cover;background:#0b1230}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;text-decoration:none;background:#fff;color:var(--navy)}
+.btn.o{background:transparent;color:#fff;border:1.5px solid #5a6a96}
+.btn:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.names{font-size:15px;color:#9fb0d6;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:18px;margin-top:clamp(28px,4vw,48px);padding-top:28px;border-top:1px solid #2a3a66}
+.stats b{display:block;font:800 clamp(30px,3.6vw,42px)/1 Montserrat,sans-serif;color:#fff}
+.stats span{font-size:14.5px;color:#aebbe0}
+.stats div:nth-child(1) b{color:#7fa6ff}.stats div:nth-child(2) b{color:var(--orange)}.stats div:nth-child(3) b{color:#ff8a66}.stats div:nth-child(4) b{color:#5fd0a8}
+</style>
+<header class="band hero">
+  <div class="in">
+    <div>
+      <div class="kick sep"><span>EECS C106A / ME C206A</span><span>Fall 2026</span><span>Team 6</span></div>
+      <h1>Robotic Chinese Checkers</h1>
+      <p class="lede" style="color:#c9d4ec">A UR7e arm that reads a board it has never been told the position of, works out the human's move, picks a legal reply and places a glass marble precisely enough that the cone seats it every time.</p>
+      <div class="btns">
+        <a class="btn" href="#results">See the results</a>
+        <a class="btn o" href="#since-demo">What we built after the demo</a>
+        <a class="btn o" href="#game-video">Watch the full game</a>
+      </div>
+      <div class="names sep"><span>Michael Brown</span><span>Ryan Haling</span><span>Avi Punjabi</span><span>Matt Roizin-Prior</span></div>
+    </div>
+    <figure>
+      <video src="media/timelapse.mp4" poster="media/timelapse.jpg" autoplay muted loop playsinline controls></video>
+      <figcaption style="color:#9fb0d6">A full 88-turn game against a person, sped up (Dec 9, 2026).</figcaption>
+    </figure>
+  </div>
+  <div class="in stats">
+    <div><b>44 / 44</b><span>robot moves in a full game, each on the first attempt</span></div>
+    <div><b>16</b><span>of them multi-hop jump chains</span></div>
+    <div><b>0.22 mm</b><span>worst tracking error against the plan while descending</span></div>
+    <div><b>0</b><span>human moves typed in, because the camera read all 44</span></div>
+  </div>
+</header>
+
+<style>
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .in{display:flex;gap:4px;padding:6px max(5vw,16px);overflow-x:auto;max-width:none}
+nav.toc a{flex:none;padding:10px 12px;min-height:44px;display:flex;align-items:center;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;border-radius:8px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--soft)}
+@media(max-width:900px){nav.toc{position:static}}
+</style>
+<nav class="toc" aria-label="Sections"><div class="in scroll">
+  <a href="#intro">Introduction</a><a href="#design">Design</a><a href="#implementation">Implementation</a><a href="#results">Results</a><a href="#since-demo">Since the demo</a><a href="#conclusion">Conclusion</a><a href="#team">Team</a><a href="#materials">Materials</a>
+</div></nav>
+
+<style>
+.why{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:10px}
+.why div{border-top:3px solid var(--c);padding-top:12px}
+.why b{display:block;font-family:Montserrat,sans-serif;font-size:17px;margin-bottom:4px}
+.why p{font-size:15.5px;color:var(--mute);margin:0}
+.apps{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.apps span{background:var(--soft);border-radius:999px;padding:8px 14px;font-size:15px}
+</style>
+<section class="band sec" id="intro" style="--sec:var(--blue);--tint:light-dark(#eef3fd,#131b30)"><div class="in">
+  <h2>Introduction</h2>
+  <div class="blks"><div class="blk"><div class="row">
+    <div>
+      <h3>The goal</h3>
+      <p>Build a robot that plays a full game of Chinese checkers against a person, on a real board, without anyone steering the arm during play. The person moves a marble by hand and presses Enter. The robot looks at the board, works out what changed, checks that the move was legal, chooses its own move, and physically moves a 25.4 mm glass marble from one hole to another, then looks again to confirm the marble landed.</p>
+      <p>We built the board ourselves, a laser-cut plywood hexagon with 121 holes in the six-pointed star pattern of the game, on a 46.7 mm pitch. Each hole holds a 3D-printed cone-shaped insert, and three 60 mm ArUco tags, printed on paper and taped into squares marked on the board, let the camera find it.</p>
+    </div>
+    <figure><img src="media/board_hero.png" alt="Top view of the hexagonal board with 121 holes in a star pattern, six coloured triangles of marbles and three ArUco tags" loading="lazy"><figcaption>The board in its starting layout, rendered from the CAD file that every part of the software reads.</figcaption></figure>
+  </div></div>
+<div class="blk"><h3>Why it is interesting</h3>
+  <p>The game is simple. Doing it with a robot means solving most of a full sense-plan-act system with almost no slack:</p>
+  <div class="why">
+    <div style="--c:var(--blue)"><b>Finding the board</b><p>The board is placed by hand, so every target position has to come from what the camera sees, through a chain of three calibrated transforms.</p></div>
+    <div style="--c:var(--orange)"><b>Reading glass</b><p>Glass marbles defeat depth cameras, and a black marble in a black insert looks empty. The scanner has to tell full from empty in all 121 holes.</p></div>
+    <div style="--c:var(--red)"><b>Grasping among neighbours</b><p>Marbles sit 46.7 mm apart. The open fingers have about 9 mm to the neighbours, and the fingertip must stay within 3 mm of the hole's axis on the way down.</p></div>
+    <div style="--c:var(--green)"><b>Understanding the human</b><p>The robot has to infer the person's move, including multi-hop jump chains, from two photos, and reject anything illegal.</p></div>
+  </div></div>
+<div class="blk"><h3>Where this is useful</h3>
+  <p>The same pieces (register a fixture from fiducials, read a grid of slots, and pick and place into tight slots with a verified result) are what many real robot cells do:</p>
+  <div class="apps"><span>Lab automation: well plates and sample racks</span><span>Electronics: placing parts into trays and sockets</span><span>Warehouse kitting into compartment trays</span><span>Machine tending into fixtures placed by people</span><span>Assistive robots that play and interact at a table</span></div></div>
+</div></div></section>
+
+<style>
+.alt{background:var(--soft)}
+.crit{display:grid;gap:10px;margin:8px 0 6px}
+.crit div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.crit b{font-family:Montserrat,sans-serif;font-size:15px}
+.ask{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin:14px 0}
+.ask div{background:var(--bg);border-radius:12px;padding:16px 18px}
+.ask code{background:none;padding:0;font-weight:600;color:var(--blue);font-size:16px}
+.ask p{margin:.3em 0 0;font-size:15px;color:var(--mute)}
+</style>
+<section class="band sec" id="design" style="--sec:#d9822b;--tint:light-dark(#fdf3e6,#1f1a1a)"><div class="in">
+  <h2>Design</h2>
+  <p class="lede">Criteria first, then the design that meets them, the choices behind it and what they cost.</p>
+
+  <div class="blks"><div class="blk"><h3>Design criteria</h3>
+  <div class="crit">
+    <div><b>Plays a full game</b><span>Runs the whole turn loop, robot and human, from the start position to the end, without the operator steering the arm.</span></div>
+    <div><b>Works where the board is</b><span>There is no fixed board position. The robot registers the board from the camera and moves relative to it, and refuses a placement it cannot reach.</span></div>
+    <div><b>Precise among neighbours</b><span>Fingertip within 3 mm of the hole axis near the marbles; open fingers never land on a neighbour, even with all six neighbours full.</span></div>
+    <div><b>Reads the human</b><span>Infers the person's move from the camera alone and checks it against the rules, jump chains included. Catches cheating, and can put the board back itself.</span></div>
+    <div><b>Fails safe</b><span>Plans every stage of a move before the arm moves; if any stage cannot be solved, it does not move at all. Verifies each placement with a scan.</span></div>
+  </div></div>
+<div class="blk"><h3>The design we chose</h3>
+  <p>A small game program decides what to do, and a robot layer of ROS 2 nodes does it. The game is plain Python and only ever asks the hardware for three things:</p>
+  <div class="ask">
+    <div><code>ScanBoard</code><p>ROS 2 service. Which hole holds which colour, for all 121 holes.</p></div>
+    <div><code>MoveBall(a, b)</code><p>ROS 2 action. Move the marble in hole a to hole b. It re-registers, plans every stage, then moves.</p></div>
+    <div><code>GoToNamedPose</code><p>ROS 2 action. Park the arm at home or at the scan pose.</p></div>
+  </div>
+  <p>Because the game never touches joints or images, we could play thousands of turns against a simulated robot on a laptop before using the real one, and 400 of 400 simulated games ran to a finish (100 each with 2, 3, 4 and 6 players).</p>
+  <figure class="scroll"><img src="media/system_v2.png" alt="System diagram: the play node calls board_registration, board_scan, move_ball and mpc_controller, which talk to the RealSense camera, the UR7e driver and the Robotiq Hand-E" loading="lazy" style="min-width:680px;border-radius:12px"><figcaption>System design: the game (left), our ROS 2 nodes (middle) and the hardware drivers (right). The MPC node is always running but is used only when switched on.</figcaption></figure></div>
+<div class="blk"><h3>From proposal to final</h3>
+  <p>Our October proposal set the same goal. Four parts of the design changed once we built and tested them.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Part</th><th>Proposed</th><th>Built</th></tr></thead>
+    <tbody>
+      <tr><td>Board</td><td>One fully 3D-printed, star-shaped board with 121 self-centring divots</td><td>A laser-cut plywood hexagon. Only the divots are 3D printed, as 121 cone inserts pressed into its holes</td></tr>
+      <tr><td>Camera</td><td>Fixed overhead RealSense</td><td>RealSense on the wrist, with a hand-eye calibration; the arm moves to a scan pose to look</td></tr>
+      <tr><td>Reading holes</td><td>HSV colour thresholds, depth as a check</td><td>Glint, brightness spread and depth step for full or empty; colour in L*a*b*. Colour alone fails for black marbles in black inserts</td></tr>
+      <tr><td>Strategy</td><td>Alpha-beta game-tree search</td><td>Greedy, one move ahead</td></tr>
+      <tr><td>Motion</td><td>MoveIt with Cartesian approach and retreat; a jump chain as several pick-and-places</td><td>Our own IK and planner; a jump chain is one pick and one place. An MPC for the final 6 cm can be switched on per segment; it is off by default, so the baseline follower runs unless we choose the MPC</td></tr>
+    </tbody>
+  </table></div></div>
+<div class="blk"><h3>Choices and trade-offs</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Choice</th><th>Why</th><th>What it costs</th></tr></thead>
+    <tbody>
+      <tr><td>Greedy player, one move ahead (proposal: game-tree search)</td><td>Decides instantly, and every choice is easy to explain to the person playing. It finished every simulated game.</td><td>No lookahead, so it misses set-ups a stronger player would build.</td></tr>
+      <tr><td>Our own inverse kinematics and straight-line planner (proposal: MoveIt)</td><td>Every motion is straight down a hole, straight up, or a high transfer over a flat board. There is nothing to avoid, only precision. Dense IK waypoints on the hole axis give predictable, sub-millimetre tracking.</td><td>Cannot route around obstacles. MoveIt is still used, but only to show the arm in RViz.</td></tr>
+      <tr><td>Register the board on every move from three ArUco tags, plus a touch correction</td><td>The board can be placed anywhere reachable and can be bumped between moves. Twelve tag corners matched to the CAD give one pose to within a centimetre or two; touching about seven holes with a held marble brings it to a few millimetres.</td><td>Calibration has to be redone whenever the robot, table or camera mount changes.</td></tr>
+      <tr><td>Cone-shaped inserts in every hole</td><td>A marble released up to 15.2 mm off-centre still rolls home. The hardware absorbs error the software can't.</td><td>Custom fabrication of 121 press-fit printed parts.</td></tr>
+      <tr><td>Glints and a depth step, not colour, to tell full from empty</td><td>Glass reflects a bright spot; an empty insert does not. This works even for black marbles in black inserts.</td><td>Trained under one lighting condition.</td></tr>
+      <tr><td>A model-predictive controller for the last 6 cm, switched on per segment (off by default)</td><td>It can enforce the 3 mm corridor and a "re-centre before going lower" funnel directly, which a trajectory follower cannot express. Keeping it opt-in meant the proven baseline follower ran the game while the MPC was being tuned.</td><td>Must solve within its deadline on a shared lab PC; more to tune and to make safe.</td></tr>
+    </tbody>
+  </table></div></div>
+<div class="blk"><h3>How these choices hold up in a real application</h3>
+  <p><b>Robustness.</b> Re-registering before each move means a bumped board is followed, not ignored. Each move is planned end to end before the arm moves, and a scan after each placement checks that the source hole is empty and the target is full. The cone inserts turn small position errors into correct placements. When the MPC is switched on, it has an independent safety layer that ramps the arm to a stop on stale data, tilt or missed deadlines, and if it cannot start cleanly the baseline runs that segment instead.</p>
+  <p><b>Durability.</b> The only wearing parts are the plywood board and the printed inserts, both cheap to remake from the same DXF. The gripper squeezes hard glass at a low force, about 37 N.</p>
+  <p><b>Efficiency.</b> A robot move takes about 42 s, set mostly by deliberately slow descents (25 mm/s) among the marbles. That is slow for a production cell, but it was the right trade for a first system where a dropped or misplaced marble ends the game.</p></div>
+</div></div></section>
+
+<style>
+.parts td:first-child{font-weight:600;white-space:nowrap}
+.pipe{display:grid;gap:0;counter-reset:s;margin:10px 0}
+.pipe div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.pipe div::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--c,var(--blue));color:#fff;display:grid;place-items:center;font:700 15px Montserrat,sans-serif}
+.pipe b{font-family:Montserrat,sans-serif}
+.pipe p{margin:.2em 0 0;color:var(--mute);font-size:15.5px}
+.eq{font:15px/1.7 "Cambria Math",Cambria,Georgia,serif;background:var(--soft);border-radius:10px;padding:14px 18px;overflow-x:auto}
+</style>
+<section class="band sec" id="implementation" style="--sec:var(--green);--tint:light-dark(#e9f5f0,#11211d)"><div class="in">
+  <h2>Implementation</h2>
+
+  <div class="blks"><div class="blk"><h3>Hardware</h3>
+  <p>The robot is a lab UR7e six-axis arm with a Robotiq Hand-E parallel gripper and an Intel RealSense D435i colour and depth camera on the wrist mount. We designed and built everything the marbles touch.</p>
+  <p>The board is a plywood hexagon (1/4" sheet, 7 mm measured) laser-cut from one DXF file, with the 121 holes in a six-pointed star pattern. The same DXF is the geometry source for the software, which generates the hole positions, tag positions and insert profile from it, so the CAD and the code cannot disagree. Each hole takes a press-fit, 3D-printed black cone insert. For the camera, the laser lightly engraves three 60 mm squares, each with one, two or three dots beside it; we print the ArUco tags (60 mm, original ArUco dictionary, ids 1 to 3) on paper and tape each one into its square. The dots tell us which tag goes where.</p>
+  <div class="hw">
+    <figure><img src="media/board_dxf_v2.png" alt="DXF drawing of the hexagonal board: 608.9 by 703.1 mm, 121 holes of 30 mm on a 46.7 mm pitch in a star pattern, and three 60 mm tag squares" loading="lazy"><figcaption>The DXF that drives the laser cutter and the code. Dimensions in mm.</figcaption></figure>
+    <figure><img src="media/divot.png" alt="A marble resting in a cone insert, with a 15.2 mm capture radius marked" loading="lazy"><figcaption>With the cone insert, a marble released up to 15.2 mm off-centre still rolls into the hole.</figcaption></figure>
+    <figure class="wide"><img src="media/board_section_v2.png" alt="Section through three holes: 25.4 mm marbles in cone inserts, 46.7 mm pitch, fingers open to 33.4 mm" loading="lazy"><figcaption>Section through three holes, in mm. The open fingers (33.4 mm) slot between the neighbouring marbles.</figcaption></figure>
+  </div></div>
+<div class="blk"><h3>Parts</h3>
+  <div class="scroll"><table class="parts stack">
+    <thead><tr><th>Part</th><th>Role</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>UR7e arm</td><td>6-axis manipulator, joint trajectory and velocity control</td><td>Lab</td></tr>
+      <tr><td>Robotiq Hand-E</td><td>Parallel gripper, 50 mm stroke; driven through its socket interface for width and grip feedback</td><td>Lab</td></tr>
+      <tr><td>RealSense D435i</td><td>Wrist camera: colour plus aligned depth</td><td>Lab</td></tr>
+      <tr><td>Board</td><td>Laser-cut 1/4" plywood hexagon, 121 holes, engraved tag squares and ID dots</td><td>Built by us</td></tr>
+      <tr><td>ArUco tags</td><td>Three 60 mm tags printed on paper, taped into the engraved squares</td><td>Printed by us</td></tr>
+      <tr><td>Inserts</td><td>121 press-fit 3D-printed cones</td><td>Built by us</td></tr>
+      <tr><td>Marbles</td><td>25.4 mm glass, six colours (ping pong balls for one MPC session)</td><td>Bought</td></tr>
+      <tr><td>Lab PC</td><td>ROS 2 Humble, all nodes</td><td>Lab</td></tr>
+    </tbody>
+  </table></div></div>
+<div class="blk"><h3>Software</h3>
+  <p>We wrote nine ROS 2 packages, eight in Python plus one interface package. The game, board geometry and kinematics libraries are pure Python and unit-tested without ROS.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Package</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>cc_board</code></td><td>Board geometry library and the DXF to YAML generator</td></tr>
+      <tr><td><code>cc_registration</code></td><td>Finds the board from the three ArUco tags; touch check and correction</td></tr>
+      <tr><td><code>cc_perception</code></td><td><code>board_scan</code>: empty or which colour, for each of the 121 holes</td></tr>
+      <tr><td><code>cc_motion</code></td><td><code>move_ball</code> action server: planner, IK, gripper back-ends, the <code>cc</code> command line</td></tr>
+      <tr><td><code>cc_mpc</code></td><td>Constrained MPC, our own QP solver, safety layer and simulator</td></tr>
+      <tr><td><code>cc_game</code></td><td>Rules, move inference, greedy player, turn loop (<code>play</code>)</td></tr>
+      <tr><td><code>cc_tools</code></td><td>UR7e kinematics, reach and placement check, calibration and session tools</td></tr>
+      <tr><td><code>cc_interfaces</code></td><td>Our messages, services and actions</td></tr>
+      <tr><td><code>cc_bringup</code></td><td>All configuration and the launch files (<code>game.launch.py</code>)</td></tr>
+    </tbody>
+  </table></div></div>
+<div class="blk"><h3>Where things are: three transforms</h3>
+  <div class="row" style="align-items:start">
+    <div>
+      <p>Every target is computed in the robot's base frame from a chain of three transforms:</p>
+      <p class="eq eqbig">T<sub>base→board</sub> = T<sub>base→tool0</sub> T<sub>tool0→cam</sub> T<sub>cam→board</sub></p>
+      <ul class="tf">
+        <li><b>base → tool0</b> comes from the joint angles, by forward kinematics with the product of exponentials.</li>
+        <li><b>tool0 → camera</b> is a one-time hand-eye calibration, solving AX = XB from many wrist poses (1.65 px reprojection error; 1.4 mm and 1.5° spread).</li>
+        <li><b>camera → board</b> is measured on every scan from the three tags. Their 12 corners are matched to the CAD and solved together for one pose, levelled with the touched board plane.</li>
+      </ul>
+    </div>
+    <div style="display:grid;gap:18px"><figure><img src="media/frames.png" alt="The UR7e with base, tool0, camera and board frames" loading="lazy"><figcaption>The frame chain from the robot base to the board.</figcaption></figure><figure><img src="media/tags.jpg" alt="Photo of the real board with tags 1, 2 and 3 detected and the board axes drawn" loading="lazy"><figcaption>Three tags, twelve corners, one board pose, on the real board.</figcaption></figure></div>
+  </div>
+
+</div>
+<div class="blk"><h3>Touch calibration</h3>
+  <div class="row" style="align-items:start">
+    <div>
+      <p>The tags place the board to within a centimetre or two, but placing a marble needs a few millimetres. The camera alone can't close that gap, because the real board doesn't match the drawing. The laser-cut and 3D-printed parts aren't exact, the plywood warps, and the table was narrower than the board, so its sides hung over the edges and sagged. So we corrected the board pose by touching holes with the robot.</p>
+      <ol class="tf">
+        <li><b>Touch with a marble.</b> We lower the gripper into a hole while it holds a marble. The marble drops into the cone and centres the arm over the real hole. The recorded height is lowered 3.44 mm to account for the marble.</li>
+        <li><b>Spread the touches.</b> We touch about seven holes, near the base and far from it. Three holes in one line looked accurate (0.47 mm) but were 5 to 9 mm off elsewhere on the board.</li>
+        <li><b>Fit against the DXF.</b> We find the single shift in x, y, z and yaw that best moves the DXF hole positions onto the touched holes. The touches also set the board's tilt, which the camera's depth reading had wrong by 1.3°. Because the fit moves the whole pattern as one rigid piece, it can't follow warping or sag, and those make up most of the error left over.</li>
+      </ol>
+    </div>
+    <figure><video src="media/touch.mp4" poster="media/touch.jpg" muted loop playsinline controls></video><figcaption>Touching a hole while holding a marble, which seats in the cone and centres the arm over the real hole.</figcaption></figure>
+  </div>
+  <p>On December 8 the tags alone were 16.6 mm off. After the fit, the error was 1.14 mm RMS. The full game ran on a later fit at 4.26 mm, which the cone inserts absorbed. The correction is stored relative to the board, so it still holds when the board moves. It has to be redone if the robot, table or camera mount changes.</p>
+</div>
+<div class="blk"><h3>Reading the holes</h3>
+  <div class="row">
+    <div>
+      <p>The camera already knows where every hole is, because the hole positions are projected from the registered board into the image. So it never has to search for holes. It just checks each one in three steps:</p>
+      <ol class="tf">
+        <li><b>Look for a glint.</b> A glass marble is shiny and throws back a bright spot of light, but an empty insert is matte and doesn't. So a glint means the hole is probably full. This is the step that tells a black marble from an empty black insert, which colour alone can't do.</li>
+        <li><b>Assign a colour.</b> If the hole is full, the glint is masked out and the rest of the marble's colour decides which player it belongs to. Colour is compared in L*a*b* space, which matches what the eye sees better than RGB does.</li>
+        <li><b>Check with depth.</b> The depth camera looks for the step between a marble's top and an empty ring. Glass confuses depth readings, so depth is a cross-check, not the main test.</li>
+      </ol>
+      <p>A classifier trained on labelled frames combines the three measurements, and several frames are averaged for each scan.</p>
+    </div>
+    <figure><img src="media/perception.png" alt="Diagram of one hole with and without a marble, showing the highlight disc and the colour disc" loading="lazy"><figcaption>One hole, two measurements.</figcaption></figure>
+  </div></div>
+<div class="blk"><h3>The game</h3>
+  <div class="pair">
+    <figure><img src="media/moves.png" alt="A step to any empty neighbour, and a chain of hops over marbles" loading="lazy"><figcaption>A move is a step to an empty neighbour, or a chain of jumps. Either way it is one pick and one place.</figcaption></figure>
+    <figure><img src="media/greedy.png" alt="The board with the greedy player's chosen move toward the goal tip" loading="lazy"><figcaption>The greedy player takes the move that gains the most distance toward the goal tip; ties go to the rearmost marble, then to a seeded random choice.</figcaption></figure>
+  </div>
+  <p style="margin-top:14px">To read the person's move, the robot compares the new scan with the last one. Exactly one marble of that player's colour must have left one hole and appeared in another, with nothing else changed. That move is then checked against the rules, jump chains included. If it is illegal, the robot says why and waits for the board to be fixed; if the scan is unclear, it rescans, and as a last resort the operator types the move. We tested illegal moves on the real board and showed one in the live demo: the robot rejected it and waited for the fix, as designed. After the demo we went further: the robot can now put a cheat right itself (see <a href="#since-demo">After the demo</a>).</p>
+  <figure class="scroll"><img src="media/infer.png" alt="Before, after, and the inferred move" loading="lazy" style="min-width:560px"></figure></div>
+<div class="blk"><h3>Moving a marble</h3>
+  <div class="row">
+    <div>
+      <p><code>MoveBall(a, b)</code> first checks that the board pose is fresh and that every hole is within reach. It then plans every stage before the arm moves. The arm transfers high over the board, descends slowly straight down the hole axis, grasps, lifts, transfers, descends again, releases and retreats. Each stage is solved with our IK from dense waypoints on the hole axis. If any stage cannot be solved, the arm does not move.</p>
+      <p>The jaws are turned to open along a line of holes, so each finger lands in the gap beside a neighbour. With every neighbour full there is still about 9.3 mm of clearance.</p>
+    </div>
+    <figure><img src="media/moveball.gif" alt="Animation of the arm picking a marble and placing it in another hole" loading="lazy"><figcaption>One call moves a marble, all planned before moving.</figcaption></figure>
+  </div>
+  <div class="pair tall">
+    <figure><video src="media/grab1.mp4" poster="media/grab1.jpg" muted loop playsinline controls></video><figcaption>A grasp beside full neighbours.</figcaption></figure>
+    <figure><video src="media/grab2.mp4" poster="media/grab2.jpg" muted loop playsinline controls></video><figcaption>Down between the marbles, slowed down.</figcaption></figure>
+  </div></div>
+<div class="blk"><h3>Where the board may go</h3>
+  <div class="row">
+    <div>
+      <p>Because the board is placed by hand, the robot checks where it is. We swept the UR7e's reach with tool-down IK and the Jacobian's smallest singular value. Too close and the arm folds up, and too far it is stretched out, both near singularities. Every hole must be between 0.25 and 0.89 m from the base axis. Outside that, the robot refuses and prints how to fix it ("slide it N cm away from the base", or rotate it so many degrees). The check runs before every move, at the start of a session, and live in RViz.</p>
+    </div>
+    <figure><img src="media/placement.png" alt="Two placements: one fully inside the reachable ring (pass), one too close to the base with red holes" loading="lazy"><figcaption>Pass, and "too close: slide it N cm away from the base".</figcaption></figure>
+  </div></div>
+<div class="blk"><h3>The precision controller (MPC)</h3>
+
+      <p>For the last 6 cm above a hole we also built a constrained model-predictive controller, as an alternative to the baseline trajectory follower. It is switched on per segment in the motion config, or for one command with <code>--controller mpc</code>; by default it is off and the baseline runs. If the MPC cannot start cleanly, that segment falls back to the baseline. It models the joints as double integrators, linearises the fingertip around the measured joints at every step (linear time-varying MPC on the UR7e's product-of-exponentials kinematics), and solves a QP with our own ADMM solver, checked against OSQP.</p>
+      <p class="eq">minimise  Σ ‖p(q) − p<sub>ref</sub>‖²<sub>Q</sub> + ‖q̇‖² + ‖q̈‖² + ‖Δq̈‖² + ρ·slack<br>subject to  |q̇| ≤ 0.5 rad/s,  |q̈| ≤ 2 rad/s²,  corridor, funnel and floor (soft)</p>
+      <p>The <b>corridor</b> keeps the fingertip within 3 mm of the hole axis near the marbles. The <b>funnel</b> widens with height, so a bumped arm must re-centre before it is allowed lower, which a trajectory follower cannot express. The <b>floor</b> keeps the fingertips above the insert. A separate safety layer clamps every command and ramps the arm to a stop on stale joint data, tilt, leaving the funnel, or more than three missed deadlines.</p>
+  <figure style="margin-top:14px"><img src="media/mpc_vs_baseline_sim.png" alt="Simulation plots of lateral error and height for the baseline and the MPC across five scenarios" loading="lazy"><figcaption>Simulation: lateral error against the funnel (top) and height (bottom) for five scenarios, MPC and baseline.</figcaption></figure></div>
+<div class="blk"><h3>How the whole system works, one turn at a time</h3>
+  <figure class="scroll"><img src="media/turn_loop_v2.png" alt="Flow chart of one turn: move a marble, press Enter, ScanBoard, compare, one legal move, greedy, MoveBall, verify scan, next player" loading="lazy" style="min-width:680px;border-radius:12px"></figure>
+  <div class="pipe">
+    <div style="--c:var(--red)"><span><b>The person moves and presses Enter.</b><p>Any legal step or jump chain, by hand.</p></span></div>
+    <div><span><b>Scan.</b><p>The arm goes to the scan pose, re-registers the board from the tags and reads all 121 holes.</p></span></div>
+    <div><span><b>Infer and check.</b><p>The new board is compared with the last. Exactly one legal move, or the robot asks for a fix.</p></span></div>
+    <div><span><b>Choose.</b><p>The greedy player picks the move that gains the most toward its goal tip.</p></span></div>
+    <div style="--c:var(--orange)"><span><b>Move.</b><p>MoveBall re-registers, checks reach, plans every stage, then picks and places.</p></span></div>
+    <div style="--c:var(--green)"><span><b>Verify.</b><p>A last scan checks the source is empty and the target is full. Then it is the person's turn again.</p></span></div>
+  </div></div>
+</div></div></section>
+
+<style>
+.res{background:var(--navy);color:#e8eefc}
+.res h2,.res h3{color:#fff}.res p,.res .note{color:#c3cee8}.res a{color:#9dbbff}
+.res table th{color:#9fb0d6}.res td,.res th{border-color:#2b3a66}
+.res video{border-radius:12px;background:#0b1230}
+.res code{background:#24345e;color:#fff}
+.big{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin:18px 0 8px}
+.big b{display:block;font:800 clamp(34px,4vw,48px)/1 Montserrat,sans-serif}
+.big span{font-size:15px;color:#b6c3e3}
+.bars{display:grid;gap:12px;margin:12px 0}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:12px;align-items:center;font-size:14.5px}
+.bar i{display:block;height:22px;border-radius:4px;background:var(--c);width:var(--w);min-width:3px}
+.bar em{font-style:normal;font-size:13.5px;color:#c3cee8;margin-left:8px;white-space:nowrap}
+.bar .t{display:flex;align-items:center}
+@media(max-width:600px){.res .stack tr{border-color:#2b3a66}.res .stack td::before{color:#9fb0d6}}
+</style>
+<section class="band res" id="results"><div class="in">
+  <h2>Results</h2>
+  <p class="lede" style="color:#c3cee8">On December 9 the robot played a full game against a person, from the start layout to the end, 88 turns in about 43 minutes.</p>
+  <div class="row">
+    <figure id="game-video"><video src="media/timelapse.mp4" poster="media/timelapse.jpg" muted loop playsinline controls></video><figcaption style="color:#9fb0d6">The full game, sped up. The robot plays blue; Matthew plays red.</figcaption></figure>
+    <div>
+      <div class="big" style="margin-top:0">
+        <div><b style="color:#7fa6ff">44 / 44</b><span>robot moves, every one on the first attempt</span></div>
+        <div><b style="color:var(--orange)">16</b><span>multi-hop jump chains among them</span></div>
+        <div><b style="color:#ff8a66">44 / 44</b><span>human moves read and rule-checked by the camera</span></div>
+        <div><b style="color:#5fd0a8">~42 s</b><span>per robot move, pick to place</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>What it did, and the evidence</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Task</th><th>Result</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr><td>Full game vs a person (Dec 9)</td><td>88 turns. All 44 robot moves succeeded on the first attempt, 16 of them jump chains. No re-grasps, no dropped marbles.</td><td>Game log, video above</td></tr>
+      <tr><td>Reading the human's move</td><td>All 44 inferred from the camera and checked against the rules. None typed in.</td><td>Game log</td></tr>
+      <tr><td>Illegal human move (tests on the board, live demo)</td><td>Rejected with the reason; the robot waited for the board to be fixed, then carried on</td><td>Live demo</td></tr>
+      <tr><td>Every robot move that day</td><td>47 of 47, no grasp retries</td><td>Move log</td></tr>
+      <tr><td>Test sequence across the board (Dec 8)</td><td>16 of 16 moves: centre, near and far crossings, all six star tips</td><td><code>trials.yaml</code> run</td></tr>
+      <tr><td>Tracking during precision descents (baseline)</td><td>0.11 to 0.22 mm worst sideways deviation from the planned path; about 0.1 mm at the end</td><td>Joint states vs plan</td></tr>
+      <tr><td>MPC switched on, on the robot (Dec 13)</td><td>40 of 40 segments it started, no aborts; all 27 moves that day succeeded</td><td>MPC segment logs</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">The 0.1 to 0.22 mm figures are tracking, meaning the arm against its own plan as read from the joint encoders. They do not include camera and calibration error, which the cone inserts absorbed.</p>
+
+  <h3>MPC against the baseline on the robot</h3>
+  <p>The game ran on the baseline follower, the default. On December 13 we switched the MPC on for a separate test. After a retune for the lab PC (30 ms steps, a 13-step horizon, one BLAS thread), it ran six out-and-back move pairs with 40 mm ping pong balls, and the same pairs ran again on the baseline. Both were scored by the same code from the joint states. Neither left the corridor, and segment durations matched.</p>
+  <figure style="margin:16px 0"><img src="media/mpc_robot_s3.png" alt="Left: mean and worst solve time for each of the 40 MPC segments, means 9 to 16 ms and one worst step just over the 45 ms deadline. Right: largest sideways offset per segment, 2 to 3 mm on descents and about 0.2 mm on lifts" loading="lazy" style="border-radius:12px;width:100%;background:#fff"><figcaption style="color:#9fb0d6">All 40 MPC segments from the robot log. Left: the mean solve stayed at 9 to 16 ms; one step in one segment passed the 45 ms deadline (3 misses in total; a stop needs 4 in one segment). Right: on the descents the largest offset is where each segment started, 2 to 3 mm off the axis as the MPC measures it, high in the funnel where that is allowed; the MPC re-centred on the way down.</figcaption></figure>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Segment</th><th>Final error (mm)</th><th>Peak accel. (m/s²)</th><th>Peak jerk (m/s³)</th><th>Duration (s)</th></tr></thead>
+    <tbody>
+      <tr><td>Descend to grasp</td><td>0.13 → 0.06</td><td>2.15 → 1.87</td><td>654 → 82</td><td>2.81 → 2.79</td></tr>
+      <tr><td>Lift out</td><td>0.07 → 0.10</td><td>1.95 → 0.53</td><td>445 → 34</td><td>2.81 → 2.79</td></tr>
+      <tr><td>Descend to release</td><td>0.16 → 0.08</td><td>1.94 → 1.77</td><td>498 → 81</td><td>2.71 → 2.71</td></tr>
+      <tr><td>Retreat</td><td>0.06 → 0.10</td><td>2.09 → 0.50</td><td>586 → 35</td><td>2.71 → 2.71</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Baseline → MPC, means over segments (baseline 17 of each segment type, MPC 10). Each controller measures final error against its own idea of the hole axis, and the two differ by 2 to 3 mm (see the conclusion), so the smoothness and timing columns are the fair comparison.</p>
+  <div class="bars" aria-label="Peak fingertip jerk by segment, baseline vs MPC">
+    <div class="bar"><span>Descend to grasp</span><div><div class="t"><i style="--c:#8796bd;--w:65.4%"></i><em>baseline 654</em></div><div class="t" style="margin-top:4px"><i style="--c:var(--orange);--w:8.2%"></i><em>MPC 82 m/s³</em></div></div></div>
+    <div class="bar"><span>Lift out</span><div><div class="t"><i style="--c:#8796bd;--w:44.5%"></i><em>baseline 445</em></div><div class="t" style="margin-top:4px"><i style="--c:var(--orange);--w:3.4%"></i><em>MPC 34 m/s³</em></div></div></div>
+    <div class="bar"><span>Descend to release</span><div><div class="t"><i style="--c:#8796bd;--w:49.8%"></i><em>baseline 498</em></div><div class="t" style="margin-top:4px"><i style="--c:var(--orange);--w:8.1%"></i><em>MPC 81 m/s³</em></div></div></div>
+    <div class="bar"><span>Retreat</span><div><div class="t"><i style="--c:#8796bd;--w:58.6%"></i><em>baseline 586</em></div><div class="t" style="margin-top:4px"><i style="--c:var(--orange);--w:3.5%"></i><em>MPC 35 m/s³</em></div></div></div>
+  </div>
+  <p class="note">Peak fingertip jerk was about 7× lower on the descents and 13 to 17× on the lifts, because the MPC penalises acceleration and its rate while the baseline follows dense waypoints. 20 of the 60 segments the MPC was asked to run fell back to the baseline before moving, because the arm started 3 to 8 mm off the hole axis as the MPC measured it, beyond its 3 mm start tolerance.</p>
+</div></section>
+
+<style>
+.fb{display:grid;gap:14px;margin-top:6px}
+.fb>div{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.25fr);gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.fb q{font-style:italic;color:var(--mute);quotes:none}
+.fb i{font-style:normal;color:var(--sec);font-weight:700;font-size:20px;text-align:center}
+@media(max-width:700px){.fb>div{grid-template-columns:minmax(0,1fr)}.fb i{display:none}}
+.feat{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:8px}
+.feat div{background:var(--tint);border-radius:12px;padding:16px 18px}
+.feat b{font-family:Montserrat,sans-serif;display:block;margin-bottom:4px}
+.feat p{margin:0;font-size:15px;color:var(--mute)}
+.shot{border-radius:12px;box-shadow:0 2px 10px rgba(20,32,63,.12);width:100%}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.kinds span{border:1.5px solid var(--sec);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:14.5px}
+</style>
+<section class="band sec" id="since-demo" style="--sec:#6b4fd8;--tint:light-dark(#f1eefc,#18152b)"><div class="in">
+  <h2>After the demo: acting on the feedback</h2>
+  <p class="lede">The course staff told us after our demo that the terminal play loop wasn't exciting, that an illegal move only produced an error, and that the most valuable next step was robustness, ideally a robot that catches a cheat and undoes it, along with more robustness on the vision side. In the week after the demo we built all of that and more.</p>
+  <div class="blks">
+  <div class="blk"><h3>What we were asked, and what we built</h3>
+    <div class="fb">
+      <div><q>Show off cheating detection: the robot undoing the cheat, not just erroring.</q><i>→</i><span>The robot now recognises seven kinds of violation, explains what it saw, and can <b>put the board back itself</b>. It plans the moves that restore the position, makes them, and checks with a scan.</span></div>
+      <div><q>The play loop (checking the terminal) isn't very exciting.</q><i>→</i><span>A <b>browser interface</b> with button set-up, a live colour map of the board, moves by clicking, hints from the robot, and every question as a button.</span></div>
+      <div><q>More robustness on the vision side.</q><i>→</i><span>Anything bigger than one move is <b>confirmed by a second scan</b> before anyone is accused; obstacle balls count as moved only when two scans agree; holes the camera can't read or disagrees on are shown on the map, and a misread can be dismissed.</span></div>
+    </div>
+  </div>
+  <div class="blk"><h3>The browser interface</h3>
+    <figure><img class="shot" src="media/ui_hint.jpg" alt="Game interface in the browser: the board map with the robot's last move as an orange arrow and the hinted move as a green dashed arrow, a panel asking green to move, and a player list with blue as robot and green, red and white as humans" loading="lazy"><figcaption>A four-player game where blue is the robot and the other three are people. The orange arrow is the robot's last move; the green dashed arrow is the hint it gave. Screenshot from the simulated game.</figcaption></figure>
+    <div class="pair" style="margin-top:18px">
+      <figure><img class="shot" src="media/ui_setup4.jpg" alt="Set-up screen: buttons for 2, 3, 4 or 6 players and a Robot or Human choice for each colour" loading="lazy" style="aspect-ratio:auto"><figcaption>Set-up by buttons, with 2, 3, 4 or 6 players and each colour robot or human.</figcaption></figure>
+      <figure><img class="shot" src="media/ui_illegal.jpg" alt="An illegal move is reported with the reason, with a button to force it and a hint" loading="lazy" style="aspect-ratio:auto"><figcaption>An illegal move, reported with the reason.</figcaption></figure>
+    </div>
+  </div>
+  <div class="blk"><h3>Catching cheats, and undoing them</h3>
+    <p>Every scan on a human turn is explained as ball moves, balls added and balls taken away, then checked for each kind of violation:</p>
+    <div class="kinds"><span>An illegal move</span><span>Another player's ball moved, out of turn</span><span>A fixed ball moved</span><span>More than one ball moved</span><span>A ball added</span><span>A ball taken off</span><span>The board touched during the robot's move</span></div>
+    <p>After an illegal move the player can fix it by hand, have <b>the robot put the ball back</b>, have the robot put it back <b>and make a legal move</b> they pick, or force the move to stand, which is logged. Every violation is recorded with the turn, what was seen and how it was resolved.</p>
+    <figure style="margin-top:10px"><img src="media/cheat_undo.png" alt="Three boards: the position before red's turn, the camera's view after red moved one ball and nudged a blue ball, and the robot's two planned moves that put both balls back" loading="lazy"><figcaption>A real case worked by our code, showing the cheat it detects and the two moves its undo plans. The robot can't add or remove balls itself; for those it asks the player, then checks the board.</figcaption></figure>
+  </div>
+  <div class="blk"><h3>Everything else we added</h3>
+    <div class="feat">
+      <div><b>Full multiplayer</b><p>2, 3, 4 or 6 players in the standard seatings, each colour human or robot, including all-robot games. Colours nobody plays stay on the board as fixed obstacles.</p></div>
+      <div><b>Robot-assisted moves</b><p>On a human turn, a player can enter a move ("from … to …", or two clicks on the map) and the robot makes it for them.</p></div>
+      <div><b>Hints</b><p>The robot suggests the move its own player would make, drawn on the map.</p></div>
+      <div><b>Stop and resume</b><p>A game can be stopped and picked up again from its log, from the interface.</p></div>
+      <div><b>Play it on any computer</b><p><code>python tools/play_sim.py</code> opens the same interface with a simulated robot and camera, with no ROS 2 or robot needed.</p></div>
+    </div>
+  </div>
+  <div class="blk"><h3>How it was tested</h3>
+    <p>All 101 automated tests of the game pass, including a fuzz run of about 800 random cheats over 40 simulated games, every one restored by the robot's undo. These additions were built after our last lab session, so they have been tested in simulation, with the same code that drives the robot; running them on the real board is the next lab step.</p>
+  </div>
+  </div>
+</div></section>
+
+<style>
+.met{display:grid;gap:12px;margin:10px 0}
+.met div{display:grid;grid-template-columns:minmax(0,14em) 90px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.met b{font-family:Montserrat,sans-serif;font-size:15px}
+.tag{font:600 13px Inter,sans-serif;border-radius:999px;padding:3px 10px;text-align:center;color:#fff;background:var(--green)}
+.tag.p{background:var(--orange);color:#1a2238}
+@media(max-width:600px){.met div{grid-template-columns:minmax(0,1fr) auto}.met div span:last-child{grid-column:1/-1}}
+.next{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.next div{background:var(--soft);border-radius:12px;padding:16px 18px}
+.next b{font-family:Montserrat,sans-serif}
+.next p{margin:.3em 0 0;font-size:15px;color:var(--mute)}
+</style>
+<section class="band sec" id="conclusion" style="--sec:var(--red);--tint:light-dark(#fcefea,#221719)"><div class="in">
+  <h2>Conclusion</h2>
+  <div class="blks"><div class="blk"><h3>How well it met the criteria</h3>
+  <div class="met">
+    <div><b>Plays a full game</b><span class="tag">Met</span><span>A complete 88-turn game, no operator steering.</span></div>
+    <div><b>Works where the board is</b><span class="tag">Met</span><span>Registered from the tags before every move; the reach check passed before all 44. A refusal never came up live and is covered by tests.</span></div>
+    <div><b>Precise among neighbours</b><span class="tag">Met</span><span>No grasp touched a neighbour and every placement seated; tracking within 0.22 mm. Absolute accuracy depends on calibration (below).</span></div>
+    <div><b>Reads the human</b><span class="tag">Met</span><span>All 44 of the opponent’s moves in the full game were read and rule-checked from the camera. Illegal moves were tested on the real board and shown in the live demo; each was rejected and the robot waited for the fix, as expected.</span></div>
+    <div><b>Fails safe</b><span class="tag">Met</span><span>Planned-before-moving held throughout. In the first robot session the MPC missed its deadlines and all three attempts stopped before the grasp, each a clean stop by the safety layer, as designed. We fixed the timing afterwards, and on December 13 the MPC completed 40 of 40 segments with no stops.</span></div>
+  </div></div>
+<div class="blk"><h3>Against our proposal</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Proposal</th><th>Outcome</th></tr></thead>
+    <tbody>
+      <tr><td>A complete, legal game against a person</td><td>Done: 88 turns on Dec 9</td></tr>
+      <tr><td>Board state from the camera alone, no manual entry</td><td>Done: 0 of 44 human moves typed in</td></tr>
+      <tr><td>Single-move success of at least 95%</td><td>100%: 44 of 44 in the game, 47 of 47 that day</td></tr>
+      <tr><td>Search-based move choice</td><td>Changed to greedy (see Design)</td></tr>
+      <tr><td>Reach goal: long jump chains in a single turn</td><td>Done: 16 chains, each as one pick and one place</td></tr>
+      <tr><td>Reach goals: deeper lookahead; 3+ players</td><td>2, 3, 4 or 6 players with any mix of human and robot colours, built after the demo and tested in simulation; lookahead not done</td></tr>
+    </tbody>
+  </table></div></div>
+<div class="blk"><h3>Difficulties</h3>
+  <p><b>Calibration, every time anything moved.</b> A 3 mm corridor leaves no room for camera error, and the real board doesn't match the drawing. Small inaccuracies in the 3D-printed inserts, warping of the plywood, and a table narrower than the board, so its sides hung over the edges and sagged, all move the real holes away from the CAD. That made calibration crucial, and each new robot, table or camera mount meant starting over. Touching holes while holding a marble, spread across the board, fixed most of it (see Touch calibration). Clamping and taping the board and stabilising the table mattered too, after an unclamped board moved 5 to 6 mm between runs. Because our fit moves the board as one rigid piece, the warp and sag it can't follow are most of what was left.</p>
+  <p><b>Real-time control on a shared PC.</b> The MPC solved in about 4 ms in simulation but missed its deadlines on the robot, first because multithreaded linear algebra fought the camera and MoveIt for cores (531 ms solves), then from plain CPU contention (16 ms average solves in a 20 ms step, with missed deadlines). Pinning it to one thread and retuning the step and horizon with a load-scaled simulator fixed it.</p>
+  <p><b>Seeing black marbles.</b> A black marble in a black insert looks empty to a colour threshold, so we decide full or empty from the glint and the depth step instead, and use colour only to tell which marble it is.</p>
+  <p><b>A gripper we could not read.</b> The lab interface to the Hand-E could only toggle it open and closed, with no width or grip feedback, so we wrote a socket driver that reports both.</p>
+  <p><b>Robots that are not interchangeable.</b> A second lab UR7e measured the board about 3% short even though its own calibration check passed, so we stayed on one arm for all results.</p></div>
+<div class="blk"><h3>Limitations</h3>
+  <p>The baseline planner and the MPC correct the arm's kinematic model with poses taken at different places, so they disagree by 2 to 3 mm (once 5 to 8 mm) about where a hole's axis is. That is what caused the MPC's fallbacks, and it means our MPC-vs-baseline comparison covers smoothness and timing, not placement accuracy. Perception was trained under one lighting condition. The MPC robot session used ping pong balls, not the glass marbles. And the 0.22 mm tracking figures describe the arm against its own plan, not absolute accuracy. We did not measure where each marble was released, because by design it does not need to be exact: the cone insert centres the marble in its hole the moment it is let go, and a verify scan checks every placement.</p></div>
+<div class="blk"><h3>What we would improve next</h3>
+  <div class="next">
+    <div><b>One hole axis for both controllers</b><p>Refresh the model correction above each hole and replan the descent from there. This removes the fallbacks and makes an accuracy comparison fair.</p></div>
+    <div><b>MPC with the marbles</b><p>Repeat the robot comparison on glass marbles, then let the game run on the MPC.</p></div>
+    <div><b>The new features on the robot</b><p>Multiplayer, the browser interface, cheat detection and the robot undoing cheats are built and tested in simulation; next is a lab session running each on the real board.</p></div>
+    <div><b>Look further ahead</b><p>Replace greedy with a few-move search that still decides in a second or two.</p></div>
+    <div><b>Robust to lighting</b><p>Train the occupancy classifier across lighting conditions, or add a ring light on the wrist.</p></div>
+  </div></div>
+</div></div></section>
+
+<style>
+.teamimg{border-radius:14px;aspect-ratio:16/9;object-fit:cover;object-position:50% 68%;width:100%}
+.mem{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:22px}
+.mem>div{border-top:3px solid var(--c);padding-top:14px}
+.mem h4{font:700 19px Montserrat,sans-serif;margin:0 0 6px}
+.mem p{font-size:15px;margin:0 0 .6em}
+.mem .ct{color:var(--mute)}
+.mem .li{display:inline-flex;align-items:center;min-height:32px;font-weight:600;font-size:15px}
+.who{display:flex;align-items:center;gap:14px;margin-bottom:10px}.who h4{margin:0}
+.mem img.av{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 3px var(--c)}
+</style>
+<section class="band sec" id="team" style="--sec:var(--blue);--tint:light-dark(#eef3fd,#131b30)"><div class="in">
+  <h2>Team</h2>
+  <img class="teamimg" src="media/team.jpg" alt="The four team members reacting in mock shock beside the UR7e and the board" loading="lazy">
+  
+  <div class="mem">
+    <div style="--c:var(--blue)"><div class="who"><img class="av" src="media/p_michael.jpg" alt="Michael Brown" loading="lazy"><div><h4>Michael Brown</h4><a class="li" href="https://www.linkedin.com/in/michael-brown-a18546220/">LinkedIn</a></div></div><p>Master of Engineering student in Mechanical Engineering at UC Berkeley, concentrating in Product Design. B.A. in Physics and Psychology.</p><p class="ct"><b>Contributions:</b> Co-developed the MPC, the precision controller for the final descent into each hole. Co-led the lab sessions on debugging, calibration and touch correction, working through the calibration problems on the real board until the arm could place marbles reliably.</p></div>
+    <div style="--c:var(--red)"><div class="who"><img class="av" src="media/p_ryan.jpg" alt="Ryan Haling" loading="lazy"><div><h4>Ryan Haling</h4><a class="li" href="https://www.linkedin.com/in/ryan-haling">LinkedIn</a></div></div><p>Master of Engineering student in Mechanical Engineering at UC Berkeley, concentrating in Control of Robotic and Autonomous Systems. B.S. in Mechanical Engineering.</p><p class="ct"><b>Contributions:</b> Co-led the lab sessions on calibration, touch correction and the full game, and planned the work around the course milestones. Captured all of the project media and led the final presentation slides and the final report.</p></div>
+    <div style="--c:var(--orange)"><div class="who"><img class="av" src="media/p_avi.jpg" alt="Avi Punjabi" loading="lazy"><div><h4>Avi Punjabi</h4><a class="li" href="https://www.linkedin.com/in/avi-punjabi/">LinkedIn</a></div></div><p>Master of Engineering student in Mechanical Engineering at UC Berkeley, concentrating in Control of Robotic and Autonomous Systems. B.S. in Mechanical Engineering, minor in Computer Science.</p><p class="ct"><b>Contributions:</b> Designed the system architecture and led the ROS 2 code for board registration, perception, motion planning and the game engine. Co-developed the MPC and built the post-demo multiplayer, cheat detection and browser interface.</p></div>
+    <div style="--c:var(--green)"><div class="who"><img class="av" src="media/p_matt.jpg" alt="Matt Roizin-Prior" loading="lazy"><div><h4>Matt Roizin-Prior</h4><a class="li" href="https://www.linkedin.com/in/matthew-roizin-prior/">LinkedIn</a></div></div><p>Part-time Master of Engineering student in Mechanical Engineering at UC Berkeley, and Senior Scientific Engineer at Lawrence Berkeley National Laboratory. B.S. in Mechanical Engineering.</p><p class="ct"><b>Contributions:</b> Designed the board, cone inserts, tag layout and laser-cut files, and analysed gripper clearance for the grasp. Built the board placement check, from the reach study to its messages and live view in RViz.</p></div>
+  </div>
+</div></section>
+
+<style>
+.mat{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.mat a{display:block;padding:16px 18px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);min-height:44px}
+.mat a:hover,.mat a:focus-visible{border-color:var(--blue)}
+.mat b{display:block;font-family:Montserrat,sans-serif;color:var(--blue)}
+.mat span{font-size:14.5px;color:var(--mute)}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+</style>
+<section class="band sec" id="materials" style="--sec:var(--navy);--tint:var(--bg)"><div class="in">
+  <h2>Additional materials</h2>
+  <div class="mat">
+    <a href="https://github.com/Ahyee-P/eecs106a-final-project"><b>Code, launch files and config</b><span>The full ROS 2 workspace on GitHub, with nine packages, <code>game.launch.py</code>, every YAML</span></a>
+    <a href="https://github.com/Ahyee-P/eecs106a-final-project/blob/main/board_single_layer.dxf"><b>Board CAD (DXF)</b><span>The single file that drives the laser cutter and the software's board geometry</span></a>
+    <a href="https://www.universal-robots.com/manuals/latest/en/datasheets/ur7e/"><b>UR7e datasheet</b><span>Universal Robots</span></a>
+    <a href="https://robotiq.com/products/hand-e-adaptive-robot-gripper"><b>Robotiq Hand-E</b><span>Gripper product page and manuals</span></a>
+    <a href="https://realsenseai.com/products/depth-camera-d435i/"><b>RealSense D435i</b><span>Product page, specifications and datasheet</span></a>
+    <a href="#since-demo"><b>Play it yourself</b><span><code>python tools/play_sim.py</code> in the repository opens the browser interface with a simulated robot, on any computer</span></a>
+    <a href="#game-video"><b>Full-game video</b><span>About 22 s, annotated; plays in the Results section</span></a>
+  </div>
+</div></section>
+
+<footer><div class="in sep"><span>Robotic Chinese Checkers</span><span>Team 6</span><span>EECS C106A / ME C206A, UC Berkeley, Fall 2026</span></div></footer>
+
+</body>
+</html>
